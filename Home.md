@@ -1,5 +1,5 @@
 # GUIFold wiki
 
-[Installation](Installation)
+[Installation](#Installation)
 
-[Usage](Usage)
+[Usage](#Usage)
