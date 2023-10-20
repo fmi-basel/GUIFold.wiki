@@ -1,1 +1,5 @@
-Welcome to the GUIFold wiki!
+# GUIFold wiki
+
+[Installation](Installation.md)
+
+[Usage](Usage.md)
