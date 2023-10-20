@@ -1,4 +1,3 @@
-# GUIFold wiki
 
 [Installation](#Installation)
 
