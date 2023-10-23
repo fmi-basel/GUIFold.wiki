@@ -166,20 +166,20 @@ If the option `Run relax` in the job settings area `(6)` is chosen, the standard
 
 When the button `Advanced settings` in the job settings area `(6)` is clicked, a separate dialog opens. This provides access to the following options:
 
-`Force CPU` Run everything only on CPU
-`Model preset` automatic (monomer/multimer pipeline is guessed from number of input sequences), monomer (only the first sequence will be predicted, no batch mode), multimer (a complex of all sequences will be predicted)
-`Benchmark` [Alphafold option](https://github.com/google-deepmind/alphafold)
-`Random seed` [Alphafold option](https://github.com/google-deepmind/alphafold)
-`Num multimer predictions per model` [Alphafold option](https://github.com/google-deepmind/alphafold)
-`Max template date` [Alphafold option](https://github.com/google-deepmind/alphafold)
-`Max number recycles` Adjust the maximum number of recycles. The default is 20 for alphafold-multimer v2.3. Lowering the value can increase the speed.
-`Model params` Select which AlphaFold model params to use (default is all)
-`First N sequences` Number of sequences to fix when using the `first_n_vs_rest` `Workflow`. For example, when N=2, the first two sequences will be fixed.
+`Force CPU` Run everything only on CPU<br/>
+`Model preset` automatic (monomer/multimer pipeline is guessed from number of input sequences), monomer (only the first sequence will be predicted, no batch mode), multimer (a complex of all sequences will be predicted)<br/>
+`Benchmark` [Alphafold option](https://github.com/google-deepmind/alphafold)<br/>
+`Random seed` [Alphafold option](https://github.com/google-deepmind/alphafold)<br/>
+`Num multimer predictions per model` [Alphafold option](https://github.com/google-deepmind/alphafold)<br/>
+`Max template date` [Alphafold option](https://github.com/google-deepmind/alphafold)<br/>
+`Max number recycles` Adjust the maximum number of recycles. The default is 20 for alphafold-multimer v2.3. Lowering the value can increase the speed.<br/>
+`Model params` Select which AlphaFold model params to use (default is all)<br/>
+`First N sequences` Number of sequences to fix when using the `first_n_vs_rest` `Workflow`. For example, when N=2, the first two sequences will be fixed.<br/>
 
-FastFold specific options:
-`Num. GPU` Number of GPUs used for parallelisation
-`Chunk size` [FastFold option](https://github.com/hpcaitech/FastFold/)
-`Inplace` [FastFold option](https://github.com/hpcaitech/FastFold/)
+FastFold specific options:<br/>
+`Num. GPU` Number of GPUs used for parallelisation<br/>
+`Chunk size` [FastFold option](https://github.com/hpcaitech/FastFold/)<br/>
+`Inplace` [FastFold option](https://github.com/hpcaitech/FastFold/)<br/>
 
 ## Log tab
 
