@@ -98,7 +98,7 @@ uniprot         | jackhmmer
 
 Apart from AlphaFold, fastfold, or rosettafold can be chosen for prediction. All prediction pipelines use the features generated from the above described pipelines.
 
-The following obtions can be selected in the `Workflow` dropdown menu in the job settings area `(6)`:
+The following options can be selected in the `Workflow` dropdown menu in the job settings area `(6)`:
 
 #### AlphaFold
 
