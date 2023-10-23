@@ -160,7 +160,7 @@ Predict all sequences against a set of N fixed sequences (in the order given in 
 
 ### Relax output models
 
-If the option `Run relax` in the job settings area `(6)` is chosen, the standard alphafold relaxation protocol based on openfold:amber is run.
+If the option `Run relax` in the job settings area `(6)` is chosen, the standard alphafold relaxation protocol based on openmm:amber is run.
 
 ### Advanced settings
 
