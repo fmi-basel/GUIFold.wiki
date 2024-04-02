@@ -1,3 +1,23 @@
+# GUIFold
+GUI for running jobs with a local installation of AlphaFold2. Supports submission to queuing systems.
+
+Important note: This is an ALPHA version and development is ongoing. Feedback and bug reports are very welcome.
+
+Main Features:
+* Organization of jobs into projects
+* Tracking and restoring jobs
+* Queue submission with memory estimation and submission script template
+* Custom Protein Template
+* Disabling MSA and/or template search
+* Splitting into feature generation (CPU) and prediction (GPU) steps
+* Support of MMseqs2/colabfold MSA pipeline (in addition to original MSA pipeline)
+* Automated pairwise interaction screening (with parallelisation over multiple GPUs)
+* Evaluation pipeline (PAE/pLDDT tables, PAE plots)
+
+**See ![Wiki](https://github.com/fmi-basel/GUIFold/wiki/Usage) for more detailed documentation.**
+
+![Demo-Image](guifold/images/screenshots.png)
+
 ## Installation
 
 ### Installation of the repository and dependencies
@@ -10,35 +30,46 @@ cd guifold
 git clone --recurse-submodules https://github.com/fmi-basel/GUIFold
 ```
 
+It is important to clone with the `--recurse-submodules` option to include the modified alphafold module.
+
 Before proceeding with the installation it is recommended to setup the [global configuration file](#setup-of-global-configuration-file) and [cluster submission script](#setup-of-cluster-submission-template) (if needed).
 
 If you have a separate initialization script for conda (if the initialization is not in your .bashrc) add
 ```
 source path/to/conda_init.sh
 ```
-to the beginning of `guifold/install.sh`.
+to the beginning of `GUIFold/install.sh`.
 
 Running the install.sh file will<br/>
 * create a conda environment in the same folder<br/>
-* install required packages (the packages are listed in the `conda_pkgs.yml` file) <br/>
+* install required packages (the packages are listed in the `_environment.yml` files <br/>
 * install the modified alphafold package<br/>
 * install GUIFold<br/><br/>
 
-To start the setup run:
+To run the setup:
 ```
 bash GUIFold/install.sh
 ```
 `conda_env` will be the default name of the conda repository. The conda env will be installed with an absolute path (which is also needed for activation).
 
-If you encounter any error try to do the installation step by step.
+(Optional) Install [MMseqs2](https://github.com/soedinglab/mmseqs2) to use the colabfold protocols for MSA generation.
 
-(Optional) Install [MMseqs2](https://github.com/soedinglab/mmseqs2) to use the colabfold protocol for MSA generation.
+Test if the GUI opens (see Troubleshooting):
+```
+conda activate /path/to/conda_env
+afgui.py
+```
+
+#### Troubleshooting
+
+Issue: When trying to run `afgui.py`: `ImportError: libXss.so.1: cannot open shared object file: No such file or directory`
+Solution: Add the following path to the LD_LIBRARY_PATH in the command prompt: `export LD_LIBRARY_PATH=/path/to/conda_env/x86_64-conda-linux-gnu/sysroot/usr/lib64/:$LD_LIBRARY_PATH`
+
 
 ### Download of genetic databases and params
 
 Follow instructions in the [AlphaFold readme](https://github.com/deepmind/alphafold#genetic-databases).
 
-If you want to use the colabfold protocol you also need to download "uniref30_2202" and "colabfold_envdb_202108" (available at [Link](https://colabfold.mmseqs.com/)). It is recommended to generate database indices for full performance (see [MMseqs2 documentation](https://mmseqs.com/latest/userguide.pdf)).
 
 ### Setup of global configuration file
 
@@ -53,11 +84,75 @@ When the global configuration needs to be changed later on, the users can re-loa
 
 Re-install the package if it has been installed before:
 ```
-(conda activate /path/to/af-conda)
+(conda activate /path/to/conda_env)
 cd GUIFold
 python setup.py clean --all install clean --all
 ```
 
+### Setup of MMseqs2 and colabfold databases (OPTIONAL)
+
+#### MMSeqs2 installation
+
+MMSeqs is not automatically installed. It can be easily added to the conda environment with
+```
+(conda activate /path/to/conda_env)
+conda install -c conda-forge -c bioconda mmseqs2
+```
+or installed in diffrent ways as described in [MMseqs2 documentation](https://mmseqs.com/latest/userguide.pdf)
+
+#### Database setup
+
+If you want to use the colabfold protocol you also need to download "uniref30_2202" and "colabfold_envdb_202108" (available at [Link](https://colabfold.mmseqs.com/)). It is required to convert these databses to expandable profile databases and generate database indices (see [MMseqs2 documentation](https://mmseqs.com/latest/userguide.pdf)).
+
+`mmseqs createindex` is used to create database indices. The `--split 0` flag will automatically determine the number of splits based on the available RAM. Therefore this step should be run on the machine where Alphafold is later run (or adjusted to the minimal available RAM with `--split-memory-limit` in addition to the `--split 0` flag). `--threads` can be used for parallelisation. More details in [MMseqs2 documentation](https://mmseqs.com/latest/userguide.pdf).
+
+
+1. Go to the uniref90 database directory (which contains uniref90.fasta) and run
+```
+mmseqs createindex uniref90 tmp --split 0
+```
+
+In the global configuration file (see below) the uniref90_mmseqs path needs to point to `your_directory_with_databases/uniref90/uniref90`
+
+2. Go to the uniprot database directory (which contains uniprot.fasta) and run
+```
+mmseqs createindex uniprot tmp --split 0
+```
+
+In the global configuration file the uniref90_mmseqs path needs to point to 
+`your_directory_with_databases/uniprot/uniprot`
+
+3. Go to the colabfold_envdb directory and run
+```
+mmseqs tsv2exprofiledb colabfold_envdb_202108 colabfold_envdb_202108_db
+mmseqs createindex colabfold_envdb_202108_db tmp --split 0
+```
+
+In the global configuration file the colabfold_envdb path needs to point to 
+`your_directory_with_databases/colabfold_envdb_202108_db/colabfold_envdb_202108_db`
+
+4. Go to the uniref30_2202 directory and run
+```
+mmseqs tsv2exprofiledb uniref30_2202 uniref30_2202_db
+mmseqs createindex uniref30_2202_db tmp --split 0
+```
+
+In the global configuration file the uniref30_mmseqs path needs to point to 
+`your_directory_with_databases/uniref30_2202/uniref30_2202`
+
+#### Species database
+
+Create database for accession to species identifier mapping:
+
+To use the standard Alphafold protocol for MSA pairing, GUIFold currently needs to create a database which maps accession to species identifiers. This database will be automatically created when the `colabfold_local` or `colabfold_web` protocols are used for the first time. If installation is done for a multi-user environment it is recommended to run this as part of the installation. 
+
+1. Make sure the global configuraiton file is properly setup (esp. the uniprot database path needs to be defined)
+2. Open the GUI (see Usage)
+3. Paste any random sequence in FASTA format in the sequence input
+4. Click `Read sequence` button
+5. Select `colabfold_local` from the `Feature pipeline` dropdown menu
+6. Click `Run` button
+7. In the `Log` tab after some initialization, you should see the lines `Creating database...`. This step can take up to a few hours depending on hardware.
 
 ### Setup of cluster submission template
 
@@ -67,7 +162,7 @@ The template needs to be saved to `GUIFold/guifold/templates/submit_script.j2`. 
 
 After saving the template to the above location, re-install the package if it has been installed before:
 ```
-(conda activate /path/to/af-conda)
+(conda activate /path/to/conda_env)
 cd GUIFold
 python setup.py clean --all install clean --all
 ```
@@ -174,3 +269,33 @@ prepend-path PYTHONPATH                 $env(ALPHAFOLD_CONDA)/lib/python3.8/site
 prepend-path PYTHONPATH                 $env(ALPHAFOLD_CONDA)/lib/python3.8
 
 ```
+
+
+
+## Usage
+
+When the conda env is activated (conda activate /path/to/af-conda) or added to PATH, LD_LIBRARY_PATH and PYTHONPATH (see [Setup of a module file](#setup-of-a-module-file) you can start GUIFold by typing:<br/>
+`afgui.py`
+
+To re-run an evaluation go to the job folder (where the FASTA sequence is stored) and type<br/>
+`afeval.py --fasta_path name_of_sequence.fasta`
+
+**See ![Wiki](https://github.com/fmi-basel/GUIFold/wiki/Usage) for more detailed documentation.**
+
+## Licenses
+
+GUIFold is licensed under the Apache License, Version 2.0.
+
+Icons are from the GTK framework, licensed under [GPL](https://gitlab.gnome.org/GNOME/gtk/-/blob/main/COPYING).
+
+The modified AlphaFold code retains its original license. See (https://github.com/deepmind/alphafold)
+
+Third-party software and libraries may be governed by separate terms and conditions or license provisions. Your use of the third-party software, libraries or code is subject to any such terms and you should check that you can comply with any applicable restrictions or terms and conditions before use.
+
+## Citations
+
+Some features were inspired by other projects and implemented from scratch if not indicated in the code.
+
+[AlphaPulldown](https://github.com/KosinskiLab/AlphaPulldown)
+[Colabfold](https://github.com/sokrypton/ColabFold)
+[Alphafold](https://github.com/google-deepmind/alphafold)
